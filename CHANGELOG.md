@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+### Correções
+
+- A barra de rolagem do popup ficou fina, nas cores da extensão, e não passa mais ao lado do cabeçalho: o cabeçalho fica fixo e só o conteúdo rola.
+
 ## 0.5.0
 
 ### Novidades
