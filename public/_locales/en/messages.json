@@ -16,7 +16,7 @@
     "placeholders": {
       "version": {
         "content": "$1",
-        "example": "0.4.0"
+        "example": "0.5.0"
       }
     }
   },
@@ -370,5 +370,41 @@
   },
   "progressCannotUpdate": {
     "message": "Progress updates are unavailable for this page."
+  },
+  "reportChapters": {
+    "message": "Send chapters to Auri"
+  },
+  "chaptersReportedUpToDate": {
+    "message": "Chapters updated in Auri: you are up to date."
+  },
+  "chaptersReportedOne": {
+    "message": "Chapters updated in Auri: 1 chapter to read."
+  },
+  "chaptersReportedMany": {
+    "message": "Chapters updated in Auri: $COUNT$ chapters to read.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "chaptersReportedTotal": {
+    "message": "List updated in Auri: $COUNT$ chapters.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "83"
+      }
+    }
+  },
+  "chaptersLoginRequired": {
+    "message": "ToonLivre only shows this work’s chapters when you are signed in. Sign in on the site and try again."
+  },
+  "chaptersUnavailable": {
+    "message": "Could not read the chapter list on this page. Reload the page and try again."
+  },
+  "chaptersWrongSource": {
+    "message": "This page is not the source Auri follows for this work."
   }
 }

@@ -3,6 +3,8 @@ import {
   PROTOCOL_METHOD,
   createRequest,
   safeParseResponse,
+  type ChaptersReportParams,
+  type ChaptersReportResult,
   type DesktopOpenAddWorkParams,
   type DesktopOpenAddWorkResult,
   type ProgressUpdateParams,
@@ -98,6 +100,10 @@ export class NativeMessagingTransport implements AuriTransport {
 
   updateProgress(params: ProgressUpdateParams): Promise<ProgressUpdateResult> {
     return this.send(PROTOCOL_METHOD.progressUpdate, params);
+  }
+
+  reportChapters(params: ChaptersReportParams): Promise<ChaptersReportResult> {
+    return this.send(PROTOCOL_METHOD.chaptersReport, params);
   }
 
   close(): void {

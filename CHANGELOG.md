@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+### Novidades
+
+- Na página de uma obra da ToonLivre, o botão **Enviar capítulos ao Auri** manda para o Desktop a lista de capítulos publicada. A extensão relê, na própria aba e com a sua sessão, a lista que a página já carrega. Por isso funciona também em obras que a ToonLivre só mostra com login, onde a verificação do Desktop não chega. O Desktop confere se a página é a fonte acompanhada daquela obra, monta os endereços dos capítulos e responde quantos há pra ler.
+- O botão só aparece com o Auri Desktop 1.17 ou mais recente, que anuncia `chapters.report`. Outros sites, incluindo a LycanToons, não têm esse recurso.
+
+### Melhorias técnicas
+
+- Usa Auri Protocol 0.3.0, com o método opcional `chapters.report` no wire v1. As permissões `activeTab`, `scripting` e `nativeMessaging` são as mesmas.
+
 ## 0.4.0
 
 ### Novidades

@@ -2,6 +2,7 @@ import {
   CAPABILITIES,
   PROTOCOL_VERSION,
   type KnownCapability,
+  type ChaptersReportParams,
   type DesktopOpenAddWorkParams,
   type ProgressUpdateParams,
   type SourceAddParams,
@@ -196,6 +197,14 @@ export class MockAuriTransport implements AuriTransport {
     await pause();
     this.progress = params.chapter;
     return { updated: true as const };
+  }
+
+  async reportChapters(params: ChaptersReportParams) {
+    await pause();
+    const current = this.progress?.numericValue ?? Number(this.progress?.value);
+    const numbers = new Set(params.chapters.map(Number).filter(Number.isFinite));
+    const pendingChapters = Number.isFinite(current) ? [...numbers].filter((number) => number > current).length : null;
+    return { sourceId: "source-mock", availableChapters: new Set(params.chapters).size, pendingChapters };
   }
 
   close() {}

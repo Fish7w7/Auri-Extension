@@ -6,7 +6,8 @@ import { PopupShell, ActionFeedback } from "./PopupShell";
 import { ConnectionView } from "./ConnectionView";
 import { ResolutionView } from "./ResolutionView";
 import { navigateCurrentTab } from "./page-context";
-import type { NavigateToUrl, PopupViewProps } from "./popup-state";
+import type { NavigateToUrl, PopupViewProps, ReadPageChapters } from "./popup-state";
+import { readActiveTabChapters } from "../extraction/toonlivre-chapters";
 import { usePopupActions } from "./use-popup-actions";
 import { usePopupSession } from "./use-popup-session";
 
@@ -16,12 +17,13 @@ interface PopupAppProps {
   transport?: AuriTransport;
   readPage?: () => Promise<ActivePageResult>;
   navigateToUrl?: NavigateToUrl;
+  readChapters?: ReadPageChapters;
 }
 
-export function PopupApp({ transport: provided, readPage = readActivePage, navigateToUrl }: PopupAppProps) {
+export function PopupApp({ transport: provided, readPage = readActivePage, navigateToUrl, readChapters }: PopupAppProps) {
   const transport = useMemo(() => provided ?? createTransport(), [provided]);
   const { state, load, invalidateLoads } = usePopupSession(transport, readPage);
-  return <PopupView state={state} transport={transport} navigateToUrl={navigateToUrl}
+  return <PopupView state={state} transport={transport} navigateToUrl={navigateToUrl} readChapters={readChapters}
     onRetry={() => load(true)} onActionStart={invalidateLoads} />;
 }
 
@@ -38,13 +40,13 @@ export function PopupView(props: PopupViewProps) {
 }
 
 function PopupSession({ state, transport, onRetry, onRefreshContext, onActionStart,
-  navigateToUrl = navigateCurrentTab, identity }: PopupViewProps & { identity: string }) {
+  navigateToUrl = navigateCurrentTab, readChapters = readActiveTabChapters, identity }: PopupViewProps & { identity: string }) {
   const actions = usePopupActions(state.status === "ready" ? state.result : undefined, onActionStart);
   return (
     <PopupShell status={state.status}>
       {state.status === "ready"
         ? <ResolutionView state={state} actions={actions} transport={transport}
-            identity={identity} navigate={navigateToUrl} readContext={onRefreshContext} />
+            identity={identity} navigate={navigateToUrl} readContext={onRefreshContext} readChapters={readChapters} />
         : <ConnectionView state={state} actions={actions} onRetry={onRetry} />}
       <ActionFeedback feedback={actions.feedback} />
     </PopupShell>

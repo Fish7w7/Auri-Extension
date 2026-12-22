@@ -16,7 +16,7 @@
     "placeholders": {
       "version": {
         "content": "$1",
-        "example": "0.4.0"
+        "example": "0.5.0"
       }
     }
   },
@@ -370,5 +370,41 @@
   },
   "progressCannotUpdate": {
     "message": "A atualização de progresso está indisponível nesta página."
+  },
+  "reportChapters": {
+    "message": "Enviar capítulos ao Auri"
+  },
+  "chaptersReportedUpToDate": {
+    "message": "Capítulos atualizados no Auri: você está em dia."
+  },
+  "chaptersReportedOne": {
+    "message": "Capítulos atualizados no Auri: 1 capítulo pra ler."
+  },
+  "chaptersReportedMany": {
+    "message": "Capítulos atualizados no Auri: $COUNT$ capítulos pra ler.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "chaptersReportedTotal": {
+    "message": "Lista atualizada no Auri: $COUNT$ capítulos.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "83"
+      }
+    }
+  },
+  "chaptersLoginRequired": {
+    "message": "A ToonLivre só mostra os capítulos desta obra com login. Entre na sua conta no site e tente de novo."
+  },
+  "chaptersUnavailable": {
+    "message": "Não foi possível ler a lista de capítulos desta página. Recarregue a página e tente de novo."
+  },
+  "chaptersWrongSource": {
+    "message": "Esta página não é a fonte que o Auri acompanha nesta obra."
   }
 }

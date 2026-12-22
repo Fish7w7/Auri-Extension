@@ -1,11 +1,14 @@
 import { t } from "../i18n";
 import type { AuriTransport } from "../transport/auri-transport";
 import { createWorkContextParams } from "./page-context";
-import type { NavigateToUrl, PopupViewProps, ReadyState } from "./popup-state";
+import type { ChaptersReportResult } from "@auri/protocol";
+import { isToonLivreWorkPage } from "../extraction/toonlivre-chapters";
+import { TransportFailure } from "../transport/auri-transport";
+import type { NavigateToUrl, PopupViewProps, ReadPageChapters, ReadyState } from "./popup-state";
 import { ProgressFeedback } from "./ProgressFeedback";
 import { ReadingView } from "./ReadingView";
 import { getReadingModel } from "./reading-model";
-import type { PopupAction, PopupActions } from "./use-popup-actions";
+import { ActionMessageError, type PopupAction, type PopupActions } from "./use-popup-actions";
 import { useProgressConfirmation } from "./use-progress-confirmation";
 import { hasTrustedWorkIdentity, type TrustedWorkMatch } from "./work-identity";
 
@@ -16,9 +19,17 @@ export interface ReadingSessionProps {
   identity: string;
   navigate: NavigateToUrl;
   readContext?: PopupViewProps["onRefreshContext"];
+  readChapters?: ReadPageChapters;
 }
 
-export function MatchedWork({ state, match, transport, actions, identity, readContext, navigate }:
+function chaptersReported(result: unknown): string {
+  const { availableChapters, pendingChapters } = result as ChaptersReportResult;
+  if (pendingChapters === null) return t("chaptersReportedTotal", String(availableChapters));
+  if (pendingChapters === 0) return t("chaptersReportedUpToDate");
+  return pendingChapters === 1 ? t("chaptersReportedOne") : t("chaptersReportedMany", String(pendingChapters));
+}
+
+export function MatchedWork({ state, match, transport, actions, identity, readContext, navigate, readChapters }:
   ReadingSessionProps & { match: TrustedWorkMatch }) {
   const { context, capabilities } = state;
   const workId = match.work.id;
@@ -46,6 +57,22 @@ export function MatchedWork({ state, match, transport, actions, identity, readCo
     const chapter = resume.chapter?.value ?? reading.saved?.value;
     commands.push({ id: "continue", label: chapter ? t("continueChapter", chapter) : t("continueReading"),
       execute: () => navigate(resume.url) });
+  }
+  // Só a ToonLivre, e só a fonte que o Auri acompanha nesta obra; o Desktop confere de novo.
+  const linked = detail ? detail.source.state === "linked" : Boolean(resolved.source);
+  if (readChapters && linked && capabilities.includes("chapters.report") && isToonLivreWorkPage(context.url)) {
+    commands.push({ id: "chapters", label: t("reportChapters"), successFrom: chaptersReported,
+      execute: actions.withWork(workId, async () => {
+        const page = await readChapters();
+        if (page.status === "login_required") throw new ActionMessageError(t("chaptersLoginRequired"));
+        if (page.status !== "ready") throw new ActionMessageError(t("chaptersUnavailable"));
+        try {
+          return await transport.reportChapters({ workId, pageUrl: context.url, chapters: page.chapters });
+        } catch (error) {
+          if (error instanceof TransportFailure && error.protocolError?.code === "SOURCE_NOT_FOUND") throw new ActionMessageError(t("chaptersWrongSource"));
+          throw error;
+        }
+      }) });
   }
   if (capabilities.includes("work.open")) {
     commands.push({ id: "open", label: t("openWork"), success: t("openWorkSuccess"),

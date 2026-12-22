@@ -4,12 +4,19 @@ import { t } from "../i18n";
 import { TransportFailure } from "../transport/auri-transport";
 import { runWithTrustedWorkIdentity, UntrustedWorkIdentityError } from "./work-identity";
 
-export type ActionId = "progress" | "source" | "open" | "continue" | "verify" | "add-work" | "retry" | `candidate:${string}`;
+export type ActionId = "progress" | "source" | "chapters" | "open" | "continue" | "verify" | "add-work" | "retry" | `candidate:${string}`;
 export interface PopupAction {
   id: ActionId;
   label: string;
   execute: () => Promise<unknown> | void;
   success?: string;
+  /** Mensagem de sucesso montada a partir do resultado, quando ela depende dele. */
+  successFrom?: (result: unknown) => string;
+}
+
+/** Falha com uma mensagem já pronta para a pessoa. */
+export class ActionMessageError extends Error {
+  constructor(message: string) { super(message); this.name = "ActionMessageError"; }
 }
 export type ActionFeedbackValue = { kind: "success" | "error"; message: string };
 export type PopupActions = ReturnType<typeof usePopupActions>;
@@ -33,11 +40,13 @@ export function usePopupActions(resolution: WorkResolveResult | undefined, onSta
     setFeedback(undefined);
     try {
       onStart?.();
-      await action.execute();
-      if (active.current && action.success) setFeedback({ kind: "success", message: action.success });
+      const result = await action.execute();
+      const message = action.successFrom ? action.successFrom(result) : action.success;
+      if (active.current && message) setFeedback({ kind: "success", message });
     } catch (error) {
       if (import.meta.env.DEV) console.error("Ação do Auri falhou", error);
-      const message = error instanceof UntrustedWorkIdentityError ? t("possibleMatchDescription")
+      const message = error instanceof ActionMessageError ? error.message
+        : error instanceof UntrustedWorkIdentityError ? t("possibleMatchDescription")
         : error instanceof TransportFailure && error.protocolError?.code === "CONFLICT" ? t("actionConflict")
         : t("actionFailed");
       if (active.current) setFeedback({ kind: "error", message });

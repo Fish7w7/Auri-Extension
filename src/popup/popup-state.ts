@@ -6,7 +6,10 @@ import type {
   WorkResolveResult,
 } from "@auri/protocol";
 
+import type { PageChapters } from "../extraction/toonlivre-chapters";
 import type { AuriTransport } from "../transport/auri-transport";
+
+export type ReadPageChapters = () => Promise<PageChapters>;
 
 export type PopupState =
   | { status: "loading" }
@@ -34,4 +37,5 @@ export interface PopupViewProps {
   onActionStart?: () => void;
   onRefreshContext?: (params: WorkContextParams) => Promise<WorkContextResult>;
   navigateToUrl?: NavigateToUrl;
+  readChapters?: ReadPageChapters;
 }
