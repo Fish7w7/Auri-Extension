@@ -16,7 +16,7 @@
     "placeholders": {
       "version": {
         "content": "$1",
-        "example": "0.6.0"
+        "example": "0.7.0"
       }
     }
   },
@@ -37,6 +37,42 @@
   },
   "currentPage": {
     "message": "Current page"
+  },
+  "saveAndNext": {
+    "message": "Save and go to $CHAPTER$",
+    "placeholders": {
+      "chapter": {
+        "content": "$1",
+        "example": "231"
+      }
+    }
+  },
+  "nextChapter": {
+    "message": "Go to chapter $CHAPTER$",
+    "placeholders": {
+      "chapter": {
+        "content": "$1",
+        "example": "231"
+      }
+    }
+  },
+  "undoProgress": {
+    "message": "Undo"
+  },
+  "undoSuccess": {
+    "message": "Undone. Your progress is back to chapter $CHAPTER$.",
+    "placeholders": {
+      "chapter": {
+        "content": "$1",
+        "example": "231"
+      }
+    }
+  },
+  "undoSuccessEmpty": {
+    "message": "Undone. This work has no saved chapter again."
+  },
+  "undoConflict": {
+    "message": "Your progress changed after this update. Check the work history in Auri."
   },
   "selfUpdateTitle": {
     "message": "Updating the extension…"

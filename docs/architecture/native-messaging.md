@@ -13,6 +13,7 @@ O popup depende da interface `AuriTransport`, que oferece operações tipadas pa
 - `desktop.openAddWork`;
 - `source.add`;
 - `progress.update`.
+- `progress.undo` e `chapters.next`, somente quando o Desktop os anunciar. **Salvar e ir para o N** só navega depois que a releitura confirma o capítulo salvo.
 
 Existem duas implementações:
 

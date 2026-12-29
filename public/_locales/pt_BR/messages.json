@@ -16,7 +16,7 @@
     "placeholders": {
       "version": {
         "content": "$1",
-        "example": "0.6.0"
+        "example": "0.7.0"
       }
     }
   },
@@ -37,6 +37,42 @@
   },
   "currentPage": {
     "message": "Página atual"
+  },
+  "saveAndNext": {
+    "message": "Salvar e ir para o $CHAPTER$",
+    "placeholders": {
+      "chapter": {
+        "content": "$1",
+        "example": "231"
+      }
+    }
+  },
+  "nextChapter": {
+    "message": "Ir para o capítulo $CHAPTER$",
+    "placeholders": {
+      "chapter": {
+        "content": "$1",
+        "example": "231"
+      }
+    }
+  },
+  "undoProgress": {
+    "message": "Desfazer"
+  },
+  "undoSuccess": {
+    "message": "Desfeito. Seu progresso voltou para o capítulo $CHAPTER$.",
+    "placeholders": {
+      "chapter": {
+        "content": "$1",
+        "example": "231"
+      }
+    }
+  },
+  "undoSuccessEmpty": {
+    "message": "Desfeito. A obra voltou a ficar sem capítulo registrado."
+  },
+  "undoConflict": {
+    "message": "O progresso mudou depois desta atualização. Confira o histórico da obra no Auri."
   },
   "selfUpdateTitle": {
     "message": "Atualizando a extensão…"

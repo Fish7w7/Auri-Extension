@@ -76,6 +76,7 @@ export function getReadingModel(state: ReadyState, match: TrustedWorkMatch, deta
     title: detail?.work.title ?? match.work.title,
     status: detail && t(statusLabels[detail.work.userStatus]),
     sourceName: sourceName ?? context.siteName ?? context.domain ?? new URL(context.url).hostname,
+    sourceLinked: detail ? detail.source.state === "linked" : Boolean(match.source),
     sourceStatus, saved, detected, relation, note, update, addSource, resume,
     summary: relationMessage(relation, saved),
     stoppedAt: detail && relation === "behind" && saved ? t("stoppedAtChapter", saved.value) : undefined,

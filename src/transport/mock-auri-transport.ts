@@ -2,8 +2,12 @@ import {
   CAPABILITIES,
   PROTOCOL_VERSION,
   type KnownCapability,
+  type ChaptersNextParams,
+  type ChaptersNextResult,
   type ChaptersReportParams,
   type DesktopOpenAddWorkParams,
+  type ProgressUndoParams,
+  type ProgressUndoResult,
   type ProgressUpdateParams,
   type SourceAddParams,
   type SystemHelloParams,
@@ -59,6 +63,7 @@ export class MockAuriTransport implements AuriTransport {
     value: "14",
     numericValue: 14,
   };
+  private previous: WorkContextResult["work"]["progress"] | undefined;
   private sourceState: WorkContextResult["source"]["state"] = "linked";
 
   constructor(private readonly scenario: MockScenario) {
@@ -195,6 +200,7 @@ export class MockAuriTransport implements AuriTransport {
 
   async updateProgress(params: ProgressUpdateParams) {
     await pause();
+    this.previous = this.progress;
     this.progress = params.chapter;
     return { updated: true as const };
   }
@@ -205,6 +211,21 @@ export class MockAuriTransport implements AuriTransport {
     const numbers = new Set(params.chapters.map(Number).filter(Number.isFinite));
     const pendingChapters = Number.isFinite(current) ? [...numbers].filter((number) => number > current).length : null;
     return { sourceId: "source-mock", availableChapters: new Set(params.chapters).size, pendingChapters };
+  }
+
+  async undoProgress(params: ProgressUndoParams): Promise<ProgressUndoResult> {
+    await pause();
+    if (this.previous === undefined || this.progress?.value !== params.from.value) {
+      throw new TransportFailure("protocol", { code: "CONFLICT", message: "O progresso mudou." });
+    }
+    this.progress = this.previous;
+    this.previous = undefined;
+    return { progress: this.progress };
+  }
+
+  async nextChapter(_params: ChaptersNextParams): Promise<ChaptersNextResult> {
+    await pause();
+    return { next: null };
   }
 
   close() {}

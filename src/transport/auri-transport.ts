@@ -1,4 +1,8 @@
 import type {
+  ChaptersNextParams,
+  ChaptersNextResult,
+  ProgressUndoParams,
+  ProgressUndoResult,
   ChaptersReportParams,
   ChaptersReportResult,
   DesktopOpenAddWorkParams,
@@ -27,6 +31,8 @@ export interface AuriTransport {
   addSource(params: SourceAddParams): Promise<SourceAddResult>;
   updateProgress(params: ProgressUpdateParams): Promise<ProgressUpdateResult>;
   reportChapters(params: ChaptersReportParams): Promise<ChaptersReportResult>;
+  undoProgress(params: ProgressUndoParams): Promise<ProgressUndoResult>;
+  nextChapter(params: ChaptersNextParams): Promise<ChaptersNextResult>;
   close(): void;
 }
 

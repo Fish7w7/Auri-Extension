@@ -1,7 +1,8 @@
 import { t } from "../i18n";
 import type { AuriTransport } from "../transport/auri-transport";
 import { createWorkContextParams } from "./page-context";
-import type { ChaptersReportResult } from "@auri/protocol";
+import { useNextChapter } from "./use-next-chapter";
+import type { ChaptersReportResult, ChapterValue } from "@auri/protocol";
 import { isToonLivreWorkPage } from "../extraction/toonlivre-chapters";
 import { TransportFailure } from "../transport/auri-transport";
 import type { NavigateToUrl, PopupViewProps, ReadPageChapters, ReadyState } from "./popup-state";
@@ -40,11 +41,19 @@ export function MatchedWork({ state, match, transport, actions, identity, readCo
   const reading = getReadingModel(state, resolved, detail);
   const { update, resume } = reading;
   const phase = progress.confirmation?.phase;
+  const next = useNextChapter({ enabled: capabilities.includes("chapters.next") && Boolean(reading.sourceLinked), workId, context, detected: reading.detected, transport });
   const commands: PopupAction[] = [];
 
   if (update && reading.updateLabel && phase !== "confirmed" && phase !== "unavailable") {
     commands.push({ id: "progress", label: reading.updateLabel,
       execute: actions.withWork(workId, () => progress.update(update, reading.saved ?? null)) });
+    if (next) commands.push({ id: "save-next", label: t("saveAndNext", next.chapter.value),
+      execute: actions.withWork(workId, async () => {
+        // Só sai da página depois de confirmar que o capítulo foi salvo.
+        if (await progress.update(update, reading.saved ?? null)) await navigate(next.url);
+      }) });
+  } else if (next && (phase === "confirmed" || reading.relation === "same")) {
+    commands.push({ id: "next", label: t("nextChapter", next.chapter.value), execute: () => navigate(next.url) });
   }
   if (reading.addSource) {
     commands.push({ id: "source", label: t("addSource"), success: t("addSourceSuccess"),
@@ -79,9 +88,18 @@ export function MatchedWork({ state, match, transport, actions, identity, readCo
       execute: () => transport.openWork({ workId }) });
   }
 
+  const undo: PopupAction = { id: "undo", label: t("undoProgress"),
+    successFrom: (result) => result ? t("undoSuccess", (result as ChapterValue).value) : t("undoSuccessEmpty"),
+    execute: actions.withWork(workId, async () => {
+      try { return await progress.undo(); } catch (error) {
+        if (error instanceof TransportFailure && error.protocolError?.code === "CONFLICT") throw new ActionMessageError(t("undoConflict"));
+        throw error;
+      }
+    }) };
   const verify: PopupAction = { id: "verify", label: t("progressVerifyAgain"), execute: progress.verify };
   return <ReadingView reading={reading} commands={commands} actions={actions} confirmation={
     <ProgressFeedback value={progress.confirmation} busy={actions.pending !== undefined}
-      onVerify={() => void actions.run(verify)} />
+      onVerify={() => void actions.run(verify)}
+      onUndo={capabilities.includes("progress.undo") ? () => void actions.run(undo) : undefined} />
   } />;
 }

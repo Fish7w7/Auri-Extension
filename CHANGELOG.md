@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+### Novidades
+
+- **Desfazer**: depois de atualizar o progresso, um clique volta para o capítulo anterior, sem abrir o Auri. Se o progresso mudou nesse meio-tempo, nada é desfeito.
+- **Próximo capítulo**: **Salvar e ir para o N** registra o capítulo da página e abre o seguinte; em dia, aparece **Ir para o capítulo N**. Vale para as obras com lista de capítulos verificada no Auri.
+- **Alt+A** abre a extensão. O atalho pode ser trocado na página de atalhos do navegador.
+- Os botões novos aparecem com o Auri Desktop 1.19 ou mais recente (Auri Protocol 0.4.0).
+
 ## 0.6.0
 
 ### Novidades

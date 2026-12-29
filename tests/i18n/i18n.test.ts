@@ -37,20 +37,21 @@ describe("catálogos i18n e manifest", () => {
     expect(manifest.action.default_title).toBe("__MSG_actionTitle__");
   });
 
-  it("mantém versão 0.6.0, Protocol 0.3.0 e permissões mínimas", () => {
+  it("mantém versão 0.7.0, Protocol 0.4.0 e permissões mínimas", () => {
     const lock = JSON.parse(readFileSync(resolve(projectRoot, "package-lock.json"), "utf8"));
-    expect(packageMetadata.version).toBe("0.6.0");
+    expect(packageMetadata.version).toBe("0.7.0");
     expect(manifest.version).toBe(packageMetadata.version);
     expect(lock.version).toBe(packageMetadata.version);
     expect(lock.packages[""].version).toBe(packageMetadata.version);
-    expect(packageMetadata.dependencies["@auri/protocol"]).toBe("file:vendor/auri-protocol-0.3.0.tgz");
+    expect(packageMetadata.dependencies["@auri/protocol"]).toBe("file:vendor/auri-protocol-0.4.0.tgz");
     expect(lock.packages["node_modules/@auri/protocol"]).toMatchObject({
-      version: "0.3.0",
-      resolved: "file:vendor/auri-protocol-0.3.0.tgz",
+      version: "0.4.0",
+      resolved: "file:vendor/auri-protocol-0.4.0.tgz",
       dependencies: { zod: "4.6.6" },
     });
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.permissions).toEqual(["activeTab", "scripting", "nativeMessaging"]);
+    expect(manifest.commands).toEqual({ _execute_action: { suggested_key: { default: "Alt+A" } } });
     for (const key of ["background", "host_permissions", "optional_permissions", "content_scripts"]) {
       expect(manifest).not.toHaveProperty(key);
     }

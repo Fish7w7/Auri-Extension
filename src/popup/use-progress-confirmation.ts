@@ -54,20 +54,20 @@ export function useProgressConfirmation(options: Options) {
     : { kind: "resolve", result: await options.transport.resolveWork(options.context) };
   };
 
-  const confirm = async (value: ProgressConfirmation, sequence: number) => {
+  const confirm = async (value: ProgressConfirmation, sequence: number): Promise<boolean> => {
     publish(sequence, { ...value, phase: "confirming" });
     try {
       const observed = await read();
-      if (!isCurrent(sequence)) return;
+      if (!isCurrent(sequence)) return false;
       if (observed.kind === "resolve" && observed.result.status !== "matched") {
-        publish(sequence, { ...value, phase: "unavailable", reason: "unresolved" }); return;
+        publish(sequence, { ...value, phase: "unavailable", reason: "unresolved" }); return false;
       }
       const work = observed.result as WorkContextResult | Extract<WorkResolveResult, { status: "matched" }>;
       if (work.work.id !== value.workId) {
-        publish(sequence, { ...value, phase: "unavailable", reason: "different_work" }); return;
+        publish(sequence, { ...value, phase: "unavailable", reason: "different_work" }); return false;
       }
       if (observed.kind === "resolve" && !hasTrustedWorkIdentity(observed.result, value.workId)) {
-        publish(sequence, { ...value, phase: "unavailable", reason: "untrusted_identity" }); return;
+        publish(sequence, { ...value, phase: "unavailable", reason: "untrusted_identity" }); return false;
       }
       const saved = observed.kind === "context" ? observed.result.work.progress
         : (observed.result as Extract<WorkResolveResult, { status: "matched" }>).work.currentChapter;
@@ -76,13 +76,16 @@ export function useProgressConfirmation(options: Options) {
         : observed.kind === "context" && saved === null ? "divergent" : "unavailable";
       publish(sequence, { ...value, phase, saved: saved ?? null,
         reason: saved == null ? "missing_progress" : comparison === "unverifiable" ? "invalid_progress" : undefined }, observed);
+      return phase === "confirmed";
     } catch {
       publish(sequence, { ...value, phase: "unavailable", reason: "read_failed" });
+      return false;
     }
   };
 
-  const update = async (params: ProgressUpdateParams, previous: ChapterValue | null) => {
-    if (scope.busy || !scope.active || params.workId !== options.workId || !options.capabilities.includes("progress.update")) return;
+  /** Resolve `true` somente quando o capítulo salvo foi relido e confere. */
+  const update = async (params: ProgressUpdateParams, previous: ChapterValue | null): Promise<boolean> => {
+    if (scope.busy || !scope.active || params.workId !== options.workId || !options.capabilities.includes("progress.update")) return false;
     assertTrustedWorkIdentity(options.resolution, params.workId);
     scope.busy = true;
     const sequence = ++scope.sequence;
@@ -90,16 +93,16 @@ export function useProgressConfirmation(options: Options) {
     publish(sequence, value);
     try {
       if (!normalizeProgressChapter(value.requested) || !canUseDetectedChapter(options.context.detectedChapter)) {
-        publish(sequence, { ...value, phase: "failed", reason: "invalid_request" }); return;
+        publish(sequence, { ...value, phase: "failed", reason: "invalid_request" }); return false;
       }
       try { await options.transport.updateProgress({ ...params, chapter: { ...value.requested } }); }
       catch (error) {
         publish(sequence, { ...value, phase: isDefinitiveProgressRejection(error) ? "failed" : "unavailable",
           ...(error instanceof TransportFailure && (["timeout", "disconnected", "host_start_failed", "host_not_found"].includes(error.kind) || error.protocolError?.code === "AURI_NOT_READY") ? { reason: "communication" as const } : {}),
           ...(error instanceof TransportFailure && error.protocolError?.code === "CONFLICT" ? { reason: "conflict" as const } : {}) });
-        return;
+        return false;
       }
-      if (isCurrent(sequence)) await confirm({ ...value, delivery: "accepted" }, sequence);
+      return isCurrent(sequence) && await confirm({ ...value, delivery: "accepted" }, sequence);
     } finally { scope.busy = false; }
   };
   const verify = async () => {
@@ -108,6 +111,22 @@ export function useProgressConfirmation(options: Options) {
     const sequence = ++scope.sequence;
     try { await confirm(attempt.current.value, sequence); }
     finally { scope.busy = false; }
+  };
+  /** Só depois de uma atualização confirmada nesta janela; o Desktop recusa se o progresso mudou. */
+  const undo = async (): Promise<ChapterValue | null> => {
+    const value = attempt.current?.scope === scope ? attempt.current.value : undefined;
+    if (scope.busy || !scope.active || value?.phase !== "confirmed") throw new Error("Nothing to undo");
+    scope.busy = true;
+    const sequence = ++scope.sequence;
+    try {
+      const { progress } = await options.transport.undoProgress({ workId: value.workId, from: { ...(value.saved ?? value.requested) } });
+      const observed = await read().catch(() => undefined);
+      if (isCurrent(sequence)) {
+        attempt.current = undefined;
+        setState(current => ({ scope, confirmation: undefined, observed: observed ?? (current?.scope === scope ? current.observed : undefined) }));
+      }
+      return progress;
+    } finally { scope.busy = false; }
   };
   // Used by source.add too: retain the card and reject a context for another Work.
   const refreshContext = async (params: WorkContextParams) => {
@@ -119,5 +138,5 @@ export function useProgressConfirmation(options: Options) {
     setState(current => ({ scope, confirmation: current?.scope === scope ? current.confirmation : undefined, observed: { kind: "context", result } }));
     return result;
   };
-  return { confirmation: latest?.confirmation, observed: latest?.observed, update, verify, refreshContext };
+  return { confirmation: latest?.confirmation, observed: latest?.observed, update, undo, verify, refreshContext };
 }

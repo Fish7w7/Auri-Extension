@@ -4,7 +4,7 @@ import { t } from "../i18n";
 import { TransportFailure } from "../transport/auri-transport";
 import { runWithTrustedWorkIdentity, UntrustedWorkIdentityError } from "./work-identity";
 
-export type ActionId = "progress" | "source" | "chapters" | "open" | "continue" | "verify" | "add-work" | "retry" | `candidate:${string}`;
+export type ActionId = "progress" | "save-next" | "next" | "undo" | "source" | "chapters" | "open" | "continue" | "verify" | "add-work" | "retry" | `candidate:${string}`;
 export interface PopupAction {
   id: ActionId;
   label: string;

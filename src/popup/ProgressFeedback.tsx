@@ -27,8 +27,8 @@ function feedbackMessage(value: ProgressConfirmation) {
   }
 }
 
-export function ProgressFeedback({ value, busy, onVerify }: {
-  value?: ProgressConfirmation; busy: boolean; onVerify(): void;
+export function ProgressFeedback({ value, busy, onVerify, onUndo }: {
+  value?: ProgressConfirmation; busy: boolean; onVerify(): void; onUndo?(): void;
 }) {
   const pending = value?.phase === "updating" || value?.phase === "confirming";
   return (
@@ -47,6 +47,8 @@ export function ProgressFeedback({ value, busy, onVerify }: {
           {value.reason === "invalid_progress" && <p>{t("progressInvalidEvidence")}</p>}
           {(value.phase === "divergent" || value.phase === "unavailable") &&
             <button type="button" className="button-secondary" disabled={busy} onClick={onVerify}>{t("progressVerifyAgain")}</button>}
+          {value.phase === "confirmed" && onUndo &&
+            <button type="button" className="button-secondary" disabled={busy} onClick={onUndo}>{t("undoProgress")}</button>}
         </>}
       </>}
     </section>

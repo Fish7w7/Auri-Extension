@@ -3,10 +3,14 @@ import {
   PROTOCOL_METHOD,
   createRequest,
   safeParseResponse,
+  type ChaptersNextParams,
+  type ChaptersNextResult,
   type ChaptersReportParams,
   type ChaptersReportResult,
   type DesktopOpenAddWorkParams,
   type DesktopOpenAddWorkResult,
+  type ProgressUndoParams,
+  type ProgressUndoResult,
   type ProgressUpdateParams,
   type ProgressUpdateResult,
   type ProtocolMethod,
@@ -104,6 +108,14 @@ export class NativeMessagingTransport implements AuriTransport {
 
   reportChapters(params: ChaptersReportParams): Promise<ChaptersReportResult> {
     return this.send(PROTOCOL_METHOD.chaptersReport, params);
+  }
+
+  undoProgress(params: ProgressUndoParams): Promise<ProgressUndoResult> {
+    return this.send(PROTOCOL_METHOD.progressUndo, params);
+  }
+
+  nextChapter(params: ChaptersNextParams): Promise<ChaptersNextResult> {
+    return this.send(PROTOCOL_METHOD.chaptersNext, params);
   }
 
   close(): void {
