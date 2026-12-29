@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+### Novidades
+
+- No Chrome e no Brave, a extensão se atualiza sozinha: quando o Auri Desktop troca os arquivos da pasta, o próximo clique no ícone recarrega a extensão, sem passar pela página de extensões.
+
 ## 0.5.1
 
 ### Correções

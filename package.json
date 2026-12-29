@@ -1,6 +1,6 @@
 {
   "name": "auri-extension",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Extensão oficial do Auri para Chrome e Edge.",
